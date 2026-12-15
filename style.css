@@ -311,8 +311,34 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
   gap: calc(9 * var(--u));
   padding-top: calc(15 * var(--u));
 }
-.scratch[data-mode="locked"] .lock, .scratch[data-mode="ended"] .lock, .scratch[data-mode="closed"] .lock { display: flex; }
+.scratch[data-mode="locked"] .lock, .scratch:is([data-mode="ended"], [data-mode="closed"], [data-mode="soldout"], [data-mode="nochance"]) .lock { display: flex; }
 .scratch:not([data-mode="locked"]) .count { display: none; }
+/* 수량 소진, 기회 종료: 위아래 안전띠와 도장 */
+.scratch:is([data-mode="soldout"], [data-mode="nochance"]) .lock { padding-top: 0; }
+.scratch:is([data-mode="soldout"], [data-mode="nochance"]) .lock::before,
+.scratch:is([data-mode="soldout"], [data-mode="nochance"]) .lock::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(16 * var(--u));
+  background: var(--hazard);
+}
+.lock::before { top: 0; }
+.lock::after { bottom: 0; }
+.lock-stamp:empty { display: none; }
+.lock-stamp {
+  margin-bottom: calc(10 * var(--u));
+  padding: calc(9 * var(--u)) calc(18 * var(--u)) calc(5 * var(--u));
+  background: var(--black);
+  color: var(--orange);
+  font-family: var(--display);
+  font-size: calc(58 * var(--u));
+  letter-spacing: .02em;
+  line-height: 1;
+  transform: rotate(-5deg);
+}
+.scratch[data-mode="nochance"] .lock-title { font-size: calc(19 * var(--u)); }
 .lock-title { font-size: calc(22 * var(--u)); font-weight: 900; letter-spacing: -.04em; }
 .lock-note { font-size: calc(13.5 * var(--u)); font-weight: 700; letter-spacing: -.03em; }
 .count { display: flex; gap: calc(9 * var(--u)); }
@@ -352,9 +378,26 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 }
 .cta svg { width: calc(40 * var(--u)); height: calc(14 * var(--u)); fill: currentColor; }
 .cta:active { background: #e63616; }
-.status { min-height: 1.55em; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.again {
+  display: block;
+  width: 100%;
+  margin-top: calc(14 * var(--u));
+  padding: calc(13 * var(--u)) 16px;
+  border: 2px solid var(--cream);
+  border-radius: 99px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: calc(17 * var(--u));
+  font-weight: 800;
+  letter-spacing: -.03em;
+  cursor: pointer;
+}
+.chance { margin-top: 14px; font-size: calc(15 * var(--u)); font-weight: 700; letter-spacing: -.02em; }
+.chance:empty { display: none; }
+.status { min-height: 1.55em; margin-top: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .test-tools { margin-top: 4px; font-size: 13px; }
-.test-tools button { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--sand); border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.test-tools button { margin: 8px 2px 0; padding: 8px 12px; border: 1px solid var(--sand); border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; }
 
 .confetti { position: fixed; inset: 0; z-index: 10; display: none; width: 100%; height: 100%; pointer-events: none; }
 

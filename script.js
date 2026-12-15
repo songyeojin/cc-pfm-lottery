@@ -13,10 +13,11 @@ const GIFTS = [
 ];
 
 const CONFIG = {
+  maxTries: 2,         // 1인당 하루에 긁을 수 있는 횟수 (당첨되면 그날은 끝)
   winLimit: null,      // 주차별 당첨 수량. 예: 10 (정해지기 전에는 유의사항에 "N개"로 보입니다)
   drawApi: "",         // 당첨 수량을 세는 서버 주소. 비어 있으면 실제 이벤트(timeLimit: true)는 열리지 않습니다.
   prizeFormUrl: "#",   // "경품 받기 정보 입력" 버튼 주소. 예: "https://forms.gle/xxxx"
-  timeLimit: false,    // false = 언제든 긁을 수 있고, 꽝 → 당첨 → 꽝 → 당첨 번갈아 나옴 (테스트 중)
+  timeLimit: false,    // false = 언제든 긁을 수 있고, 1번째 꽝 → 2번째 당첨 (테스트 중)
                        // true  = 매주 월요일 10~11시에만, 결과는 서버가 결정 (실제 오픈 때)
   allowTest: true,     // timeLimit 이 true 일 때도 주소 뒤에 ?test=1 을 붙여 긁어볼 수 있게 할지
   eventDay: 1,         // 이벤트 요일 (0=일, 1=월, 2=화 ... 6=토)
@@ -35,7 +36,7 @@ const CONFIG = {
   const MINUTE = 60e3, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
   const KST = 9 * HOUR; // 한국은 서머타임이 없어 항상 UTC+9
 
-  // 테스트 상태: 시간 제한 없이 긁을 수 있고, 참여 기록을 남기지 않음 (새로고침하면 다시 긁기)
+  // 테스트 상태: 시간 제한 없이 긁을 수 있고, 참여 기록을 실제와 따로 저장 (버튼으로 초기화)
   const TEST = !CONFIG.timeLimit ||
     (CONFIG.allowTest && new URLSearchParams(location.search).get("test") === "1");
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -55,11 +56,9 @@ const CONFIG = {
 
   const isOpenedGift = (gift, now) => now >= kstMidnight(gift.openDate) + CONFIG.startHour * HOUR;
 
-  /* ---------- 참여 기록 (같은 브라우저에서 주차당 1번) ---------- */
+  /* ---------- 참여 기록 (같은 브라우저에서 하루 maxTries 번) ---------- */
 
-  const doneKey = (gift) => `scratch-lottery:${gift.openDate}:week${gift.week}`;
-  const memory = new Map(); // 테스트 상태이거나 localStorage 가 막힌 브라우저용
-
+  const memory = new Map(); // localStorage 가 막힌 브라우저용
   const store = {
     get(key) {
       try { return localStorage.getItem(key) ?? memory.get(key) ?? null; }
@@ -71,18 +70,19 @@ const CONFIG = {
     },
   };
 
-  // 이번 주 결과: "win" | "lose" | null(아직 참여 전)
-  const savedResult = (gift) => (TEST ? memory.get(doneKey(gift)) ?? null : store.get(doneKey(gift)));
-  function saveResult(gift, result) {
-    if (!TEST) return store.set(doneKey(gift), result);
-    memory.set(doneKey(gift), result);
-    store.set(TEST_COUNT, String(testCount() + 1));
-  }
+  // 이벤트는 주차마다 하루만 열리므로 주차별 기록이 곧 "오늘" 기록입니다. 테스트는 날짜별로 셉니다.
+  const playKey = (gift) => TEST
+    ? `scratch-lottery:test:${kstDate(Date.now()).toISOString().slice(0, 10)}`
+    : `scratch-lottery:${gift.openDate}:week${gift.week}`;
+
+  // 지금까지의 결과. 예: ["lose", "win"]
+  const plays = (gift) => (store.get(playKey(gift)) || "").split(",").filter((r) => r === "win" || r === "lose");
+  const hasWon = (gift) => plays(gift).includes("win");
+  const chancesLeft = (gift) => (hasWon(gift) ? 0 : Math.max(0, CONFIG.maxTries - plays(gift).length));
+
+  let soldOutGift = null; // 이번 주 수량이 다 나간 상품
 
   /* ---------- 추첨 ---------- */
-
-  const TEST_COUNT = "scratch-lottery:test-count";
-  const testCount = () => Number(store.get(TEST_COUNT)) || 0;
 
   // 브라우저마다 임의로 만든 번호. 같은 주에 다시 요청해도 서버가 같은 결과를 돌려주게 합니다.
   function clientId() {
@@ -94,18 +94,35 @@ const CONFIG = {
     return id;
   }
 
-  async function draw() {
-    if (TEST) return testCount() % 2 ? "win" : "lose"; // 1번 꽝, 1번 당첨
+  async function askServer(options) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 10e3);
     try {
-      const res = await fetch(CONFIG.drawApi, { method: "POST", body: JSON.stringify({ id: clientId() }), signal: abort.signal });
-      const { result } = await res.json();
-      if (result !== "win" && result !== "lose") throw new Error("추첨 서버 응답 오류");
-      return result;
+      const res = await fetch(CONFIG.drawApi, { ...options, signal: abort.signal });
+      if (!res.ok) throw new Error(`추첨 서버 오류 ${res.status}`);
+      return await res.json();
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  // "win" | "lose" | "soldout"
+  async function draw(gift) {
+    const count = plays(gift).length;
+    if (TEST) return count % 2 ? "win" : "lose"; // 1번째 꽝, 2번째 당첨
+    const { result } = await askServer({ method: "POST", body: JSON.stringify({ id: clientId(), n: count + 1 }) });
+    if (!["win", "lose", "soldout"].includes(result)) throw new Error("추첨 서버 응답 오류");
+    return result;
+  }
+
+  // 긁기 전에 이미 수량이 다 나갔는지 확인
+  function checkSoldOut(gift) {
+    if (TEST) return;
+    askServer().then(({ soldOut }) => {
+      if (!soldOut || scratch.started) return;
+      soldOutGift = gift;
+      tick();
+    }).catch(() => {}); // 실패해도 긁을 때 서버가 다시 확인합니다
   }
 
   /* ---------- 지금 어떤 화면을 보여줄지 ---------- */
@@ -117,13 +134,18 @@ const CONFIG = {
 
     if (TEST) {
       const { gift } = latest || SESSIONS[0];
-      return { mode: savedResult(gift) ? "done" : "open", gift };
+      return { mode: playMode(gift), gift };
     }
     if (!CONFIG.drawApi) return { mode: "closed" };
-    if (latest && savedResult(latest.gift)) return { mode: "done", gift: latest.gift, next };
-    if (latest && now < latest.end) return { mode: "open", gift: latest.gift, next };
+    if (latest && now < latest.end) return { mode: playMode(latest.gift), gift: latest.gift, next };
+    if (latest && hasWon(latest.gift)) return { mode: "done", gift: latest.gift, next };
     if (next) return { mode: "locked", next };
     return { mode: "ended" };
+  }
+
+  function playMode(gift) {
+    if (chancesLeft(gift) === 0) return "nochance";
+    return soldOutGift === gift ? "soldout" : "open";
   }
 
   function timeLeft(ms) {
@@ -161,40 +183,58 @@ const CONFIG = {
     $("prizeName").classList.toggle("long", gift.name.length > 8);
   }
 
+  const isLastWeek = (gift) => SESSIONS[SESSIONS.length - 1].gift === gift;
+
+  function showChance(gift) {
+    $("chance").textContent = `1인당 하루 ${CONFIG.maxTries}번까지 · 오늘 남은 기회 ${chancesLeft(gift)}번`;
+  }
+
   // fresh: 방금 긁었는지, 다시 방문했는지
   function showDone(gift, result, fresh) {
-    const win = result === "win";
+    const win = result === "win", left = chancesLeft(gift);
     box.dataset.mode = "done";
     box.dataset.result = result;
     $("prizeTag").textContent = fresh ? "축하합니다! 당첨" : "이번 주 상품 확인 완료";
-    $("loseTag").textContent = fresh ? "아쉬워요!" : "이번 주 참여 완료";
+    $("loseTag").textContent = "아쉬워요!";
+    $("loseNext").textContent = left ? `아직 기회가 ${left}번 남았어요!`
+      : isLastWeek(gift) ? "참여해 주셔서 감사합니다" : "다음 주 월요일에 다시 도전해 주세요!";
     $(win ? "prize" : "lose").removeAttribute("aria-hidden");
     cta.hidden = !win;
+    $("againBtn").hidden = !fresh;
+    if (fresh) showChance(gift);
   }
 
   function render() {
     const { mode, gift } = view;
     box.dataset.mode = mode;
     box.classList.remove("celebrate", "thud");
-    cta.hidden = true;
-    $("status").textContent = "";
+    cta.hidden = !(gift && hasWon(gift));
+    $("againBtn").hidden = true;
+    $("status").textContent = $("chance").textContent = $("lockStamp").textContent = "";
     $("prize").setAttribute("aria-hidden", "true");
     $("lose").setAttribute("aria-hidden", "true");
 
-    if (gift) {
-      fillPrize(gift);
-      const isLast = SESSIONS[SESSIONS.length - 1].gift === gift;
-      $("loseNext").textContent = isLast ? "참여해 주셔서 감사합니다" : "다음 주 월요일에 다시 도전해 주세요!";
-    }
-    if (mode === "done") showDone(gift, savedResult(gift), false);
-    else resetCoat();
+    if (gift) fillPrize(gift);
+    if (mode === "done") return showDone(gift, "win", false);
+    resetCoat();
 
-    const lockText = {
+    if (mode === "open") {
+      showChance(gift);
+      checkSoldOut(gift);
+      return;
+    }
+
+    const nextTime = gift && (isLastWeek(gift) ? "참여해 주셔서 감사합니다" : "다음 주 월요일에 다시 도전해 주세요!");
+    const [title, note, stamp = ""] = {
       locked: ["다음 오픈까지", "매주 월요일 오전 10시~11시에만 긁을 수 있어요"],
       ended: ["이벤트가 종료되었습니다", "참여해 주셔서 감사합니다"],
       closed: ["이벤트 준비 중입니다", "잠시 후 다시 확인해 주세요"],
+      soldout: ["이번 주 수량 소진!", nextTime, "SOLD OUT"],
+      nochance: ["오늘 기회는 모두 종료되었습니다.", gift && hasWon(gift) ? `당첨 상품: ${gift.name}` : nextTime, "CLOSED"],
     }[mode];
-    if (lockText) [$("lockTitle").textContent, $("lockNote").textContent] = lockText;
+    $("lockTitle").textContent = title;
+    $("lockNote").textContent = note;
+    $("lockStamp").textContent = stamp;
   }
 
   function renderGifts(now) {
@@ -228,12 +268,14 @@ const CONFIG = {
   }
 
   let giftsKey = "";
+  let holding = false; // 방금 나온 결과를 보여주는 중
   function tick() {
     const now = Date.now();
 
     // 긁는 도중에 11시가 지나도 끝까지 긁을 수 있게 둡니다
-    if (!scratch.started) {
-      const nextView = currentView(now);
+    const nextView = currentView(now);
+    if (holding && nextView.mode === "open" && nextView.gift !== view.gift) holding = false; // 다음 주차가 열림
+    if (!scratch.started && !holding) {
       const key = `${nextView.mode}:${nextView.gift ? nextView.gift.week : ""}`;
       view = nextView;
       if (key !== viewKey) { viewKey = key; render(); }
@@ -249,7 +291,7 @@ const CONFIG = {
         $("cdH").textContent = h;
         $("cdM").textContent = m;
       }
-      if (view.mode === "done" && !noticeShown) {
+      if (view.mode === "done" && !noticeShown && !chancesLeft(view.gift)) {
         $("status").textContent = `다음 오픈까지 ${d}일 ${h}시간 ${m}분`;
       }
     }
@@ -375,8 +417,16 @@ const CONFIG = {
     box.classList.add("is-scratching");
     $("status").textContent = "";
     const { run } = scratch;
-    draw().then((result) => {
+    const { gift } = view;
+    draw(gift).then((result) => {
       if (run !== scratch.run) return;
+      if (result === "soldout") { // 긁는 사이 마지막 수량이 나감 (기회는 줄지 않음)
+        soldOutGift = gift;
+        pointer = null;
+        hideBrush();
+        scratch.started = scratch.auto = false;
+        return tick();
+      }
       scratch.result = result;
       box.dataset.result = result;
       if (scratch.enough) finish();
@@ -399,11 +449,10 @@ const CONFIG = {
   function finish() {
     const { gift } = view;
     const { result } = scratch;
-    saveResult(gift, result);
+    store.set(playKey(gift), [...plays(gift), result].join());
     pointer = null;
-    view = currentView(Date.now());
-    if (view.gift !== gift) view = { mode: "done", gift }; // 긁는 사이 주차가 넘어간 경우
-    viewKey = `done:${gift.week}`;
+    holding = true;
+    view = { ...view, mode: "done" };
     box.classList.add(result === "win" ? "celebrate" : "thud");
     showDone(gift, result, true);
     hideBrush();
@@ -588,18 +637,24 @@ const CONFIG = {
     $("status").textContent = "정보 입력 페이지를 준비 중이에요. 잠시 후 다시 눌러 주세요.";
   });
 
-  if (TEST) {
-    $("testTools").hidden = false;
-    $("resetBtn").addEventListener("click", () => {
-      if (scratch.auto) return;
-      memory.delete(doneKey(view.gift));
-      scratch.started = false;
-      noticeShown = false;
-      viewKey = "";
-      tick();
-    });
+  // 화면을 지금 상태에 맞게 처음부터 다시 그림
+  function restart() {
+    if (scratch.auto) return;
+    scratch.started = holding = noticeShown = false;
+    viewKey = "";
+    tick();
   }
 
+  $("againBtn").addEventListener("click", restart);
+
+  if (TEST) {
+    const clear = () => store.set(playKey(), "");
+    $("testTools").hidden = false;
+    $("resetBtn").addEventListener("click", () => { clear(); soldOutGift = null; restart(); });
+    $("soldoutBtn").addEventListener("click", () => { clear(); soldOutGift = view.gift; restart(); });
+  }
+
+  $("maxTries").textContent = CONFIG.maxTries;
   if (CONFIG.winLimit) $("winLimit").textContent = CONFIG.winLimit;
 
   tick();

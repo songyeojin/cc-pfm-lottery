@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5.2.5/index.css">
   <!-- style.css 나 script.js 를 고친 뒤 ?v= 숫자를 올리면 방문자에게 바로 반영됩니다 -->
-  <link rel="stylesheet" href="style.css?v=5">
-  <script src="script.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script src="script.js?v=6" defer></script>
 </head>
 <body>
 
@@ -127,6 +127,7 @@
 
       <!-- 이벤트 시간이 아닐 때 -->
       <div class="lock">
+        <p class="lock-stamp" id="lockStamp"></p>
         <p class="lock-title" id="lockTitle">다음 오픈까지</p>
         <div class="count" id="count" role="timer">
           <span><b id="cdD">0</b>일</span>
@@ -140,8 +141,10 @@
     </div>
 
     <a class="cta" id="cta" href="#" target="_blank" rel="noopener" hidden>경품 받기 정보 입력<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <button type="button" class="again" id="againBtn" hidden>한 번 더 긁기</button>
+    <p class="chance" id="chance"></p>
     <p class="status" id="status" role="status"></p>
-    <p class="test-tools" id="testTools" hidden>테스트 모드: 꽝과 당첨이 번갈아 나와요<br><button type="button" id="resetBtn">처음부터 다시 긁기</button></p>
+    <p class="test-tools" id="testTools" hidden>테스트 모드: 1번째 꽝, 2번째 당첨, 3번째 기회 종료<br><button type="button" id="resetBtn">기회 2번 다시 받기</button> <button type="button" id="soldoutBtn">수량 소진 화면 보기</button></p>
     <noscript><p class="status">스크래치를 긁으려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
   </section>
 
@@ -162,6 +165,7 @@
       <li>이벤트 참여 및 당첨자 선정, 경품 발송을 위해 개인정보가 수집되며 이벤트 참여를 위해 개인 정보 수집 및 이용 동의가 필요합니다.</li>
       <li>잘못된 개인정보를 입력하여 당첨자에게 연락이 불가능하거나 오발송되는 경우 경품 당첨이 취소될 수 있습니다.</li>
       <li>부정한 방법(개인 정보 도용, 불법 프로그램 등)으로 이벤트에 참여한 것이 발견된 경우 당첨이 취소될 수 있습니다.</li>
+      <li>스크래치는 1인당 하루 <span id="maxTries">2</span>번까지 참여할 수 있습니다.</li>
       <li>주차별 당첨 수량 <span id="winLimit">N</span>개, 소진 시 종료</li>
       <li>이벤트 주관사의 사정에 의해 이벤트 내용 및 경품이 예고 없이 변경되거나 종료될 수 있습니다.</li>
     </ul>
