@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>매주 월요일! 행운의 복권을 긁어보세요</title>
-  <meta name="description" content="매주 월요일 오전 10시~11시, 스크래치를 긁으면 100% 상품이 등장합니다.">
+  <meta name="description" content="매주 월요일 오전 10시~11시, 한정 수량! 스크래치를 긁고 행운을 확인하세요.">
   <meta name="theme-color" content="#525634">
 
   <!-- 카카오톡 / 인스타그램 공유 미리보기
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="매주 월요일! 행운의 복권을 긁어보세요">
-  <meta property="og:description" content="매주 월요일 오전 10시~11시, 스크래치를 긁으면 100% 상품이 등장합니다.">
+  <meta property="og:description" content="매주 월요일 오전 10시~11시, 한정 수량! 스크래치를 긁고 행운을 확인하세요.">
   <meta property="og:url" content="https://songyeojin.github.io/cc-pfm-lottery/">
   <meta property="og:image" content="https://songyeojin.github.io/cc-pfm-lottery/images/og.png">
   <meta property="og:image:width" content="1200">
@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5.2.5/index.css">
   <!-- style.css 나 script.js 를 고친 뒤 ?v= 숫자를 올리면 방문자에게 바로 반영됩니다 -->
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="script.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="script.js?v=5" defer></script>
 </head>
 <body>
 
@@ -43,7 +43,7 @@
 
   <!-- 1. 히어로 -->
   <header class="hero">
-    <svg class="hero-art" viewBox="0 0 375 338" role="img" aria-label="CARGO container, 100% 당첨 스크래치 복권">
+    <svg class="hero-art" viewBox="0 0 375 338" role="img" aria-label="CARGO container, LUCKY 스크래치 복권. 당첨?">
       <defs>
         <pattern id="hazard" width="26" height="14" patternUnits="userSpaceOnUse" patternTransform="translate(0 214)">
           <rect width="26" height="14" fill="#ff4224"/>
@@ -51,7 +51,7 @@
         </pattern>
       </defs>
       <rect y="214" width="375" height="124" fill="#ff4224"/>
-      <text class="outline-text" x="187.5" y="203" text-anchor="middle">100%</text>
+      <text class="outline-text" x="187.5" y="203" text-anchor="middle">LUCKY</text>
       <rect y="214" width="375" height="14" fill="url(#hazard)"/>
       <image href="images/logo.svg" x="139.5" y="16" width="96" height="41.2"/>
 
@@ -64,7 +64,7 @@
           <g clip-path="url(#ticket-clip)"><polyline class="zigzag" pathLength="1" points="-122,42 -66,-4 -90,44 -22,-12 -50,46 22,-14 -6,46 66,-46 36,44 100,-32"
                     fill="none" stroke="#ff4224" stroke-width="20" stroke-linejoin="miter" stroke-miterlimit="6"/></g>
           <text class="ticket-scratch" x="-119" y="-37">SCRATCH</text>
-          <text class="ticket-win" x="-20" y="27" text-anchor="middle">당첨</text>
+          <text class="ticket-win" x="-27" y="26" text-anchor="middle">당첨?</text>
           <g class="hero-coin">
             <ellipse cx="96" cy="31" rx="35" ry="9" transform="rotate(8 96 31)" fill="#000"/>
             <image href="images/coin-tilt.svg" x="28" y="-46" width="96" height="88" transform="rotate(-84 76 -2)"/>
@@ -89,10 +89,26 @@
     <svg class="bars bars-event" viewBox="0 0 51 20" aria-hidden="true"><use href="#slash"/></svg>
     <p class="label"><svg aria-hidden="true"><use href="#slash"/></svg>EVENT<svg aria-hidden="true"><use href="#slash"/></svg></p>
     <h2 id="event-title">배포 크게 긁고 득템하자!</h2>
-    <p class="sub">스크래치를 긁으면 100% 상품이 등장합니다</p>
+    <p class="sub">매주 한정 수량! 긁고 행운을 확인하세요</p>
 
     <div class="scratch" id="scratch" data-mode="loading">
-      <!-- 코팅 아래: 이번 주 상품 -->
+      <!-- 코팅 아래 (꽝): 텅 빈 컨테이너 -->
+      <div class="lose" id="lose" aria-hidden="true">
+        <svg class="lose-room" viewBox="0 0 295 246" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#24260f" d="M0 0h295l-77 50H77z"/>
+          <path fill="#454929" d="M0 0l77 50v112L0 246zM295 0l-77 50v112l77 84z"/>
+          <path fill="#7d6840" d="M77 162h141l77 84H0z"/>
+          <path fill="#525634" d="M77 50h141v112H77z"/>
+          <path stroke="#383b21" stroke-width="3" fill="none" d="M91 50v112M105 50v112M119 50v112M133 50v112M147 50v112M162 50v112M176 50v112M190 50v112M204 50v112M14 9v222M30 19v194M45 29v167M59 38v144M281 9v222M265 19v194M250 29v167M236 38v144"/>
+          <path stroke="#5e4d2e" stroke-width="2" fill="none" d="M105 162 59 246M133 162 118 246M162 162l15 84M190 162l46 84"/>
+          <path stroke="#000" stroke-width="3" fill="none" stroke-linejoin="round" d="M77 50h141v112H77zM0 0l77 50M295 0l-77 50M0 246l77-84M295 246l-77-84"/>
+        </svg>
+        <p class="lose-tag" id="loseTag"></p>
+        <svg class="lose-word" viewBox="0 0 130 118" role="img" aria-label="꽝"><text x="65" y="98" text-anchor="middle">꽝</text></svg>
+        <p class="lose-text">컨테이너가 비어 있었어요<br><span id="loseNext"></span></p>
+      </div>
+
+      <!-- 코팅 아래 (당첨): 이번 주 상품 -->
       <div class="prize" id="prize" aria-hidden="true">
         <p class="prize-tag" id="prizeTag"></p>
         <div class="photo" id="prizePhoto"></div>
@@ -125,7 +141,7 @@
 
     <a class="cta" id="cta" href="#" target="_blank" rel="noopener" hidden>경품 받기 정보 입력<svg aria-hidden="true"><use href="#arrow"/></svg></a>
     <p class="status" id="status" role="status"></p>
-    <p class="test-tools" id="testTools" hidden>테스트 모드 <button type="button" id="resetBtn">처음부터 다시 긁기</button></p>
+    <p class="test-tools" id="testTools" hidden>테스트 모드: 꽝과 당첨이 번갈아 나와요<br><button type="button" id="resetBtn">처음부터 다시 긁기</button></p>
     <noscript><p class="status">스크래치를 긁으려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
   </section>
 
@@ -134,8 +150,8 @@
     <svg class="bars bars-gift" viewBox="0 0 51 20" aria-hidden="true"><use href="#slash"/></svg>
     <img class="deco-coin c2" src="images/coin-tilt.svg" alt="">
     <p class="label"><svg aria-hidden="true"><use href="#slash"/></svg>GIFT<svg aria-hidden="true"><use href="#slash"/></svg></p>
-    <h2 id="gift-title">백퍼 상품 잔뜩 받아가자!</h2>
-    <p class="sub">스크래치에서 등장한 100% 상품을 확인하세요</p>
+    <h2 id="gift-title">매주 한정 상품 받아가자!</h2>
+    <p class="sub">당첨되면 받을 수 있는 주차별 상품이에요</p>
     <ol class="gifts" id="gifts"></ol>
   </section>
 
@@ -146,6 +162,7 @@
       <li>이벤트 참여 및 당첨자 선정, 경품 발송을 위해 개인정보가 수집되며 이벤트 참여를 위해 개인 정보 수집 및 이용 동의가 필요합니다.</li>
       <li>잘못된 개인정보를 입력하여 당첨자에게 연락이 불가능하거나 오발송되는 경우 경품 당첨이 취소될 수 있습니다.</li>
       <li>부정한 방법(개인 정보 도용, 불법 프로그램 등)으로 이벤트에 참여한 것이 발견된 경우 당첨이 취소될 수 있습니다.</li>
+      <li>주차별 당첨 수량 <span id="winLimit">N</span>개, 소진 시 종료</li>
       <li>이벤트 주관사의 사정에 의해 이벤트 내용 및 경품이 예고 없이 변경되거나 종료될 수 있습니다.</li>
     </ul>
   </section>

@@ -45,15 +45,15 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 
 .outline-text {
   font-family: var(--display);
-  font-size: 196px;
-  letter-spacing: .01em;
+  font-size: 183px;
+  letter-spacing: .005em;
   fill: var(--olive);
   stroke: var(--cream);
   stroke-width: 5px; /* 안쪽 절반은 올리브 채움에 가려져 2.5px 로 보임 */
   paint-order: stroke fill;
 }
 .ticket-scratch { font-family: var(--display); font-size: 38px; letter-spacing: .02em; fill: var(--black); }
-.ticket-win { font-size: 66px; font-weight: 900; letter-spacing: -.05em; fill: var(--black); }
+.ticket-win { font-size: 60px; font-weight: 900; letter-spacing: -.05em; fill: var(--black); }
 
 .hero-copy {
   position: relative;
@@ -143,7 +143,7 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 
 .coat { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scratch[data-mode="done"] .coat { opacity: 0; visibility: hidden; pointer-events: none; }
-.scratch.celebrate .coat { transition: opacity .45s ease-out, visibility 0s .45s; }
+.scratch.celebrate .coat, .scratch.thud .coat { transition: opacity .45s ease-out, visibility 0s .45s; }
 
 /* 코팅 아래 상품 */
 .prize {
@@ -190,6 +190,53 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 .celebrate .photo { animation: pop .65s .05s var(--pop) both; }
 .celebrate .prize-week, .celebrate .prize-name { animation: pop .55s .15s var(--pop) both; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+/* 코팅 아래 꽝: 텅 빈 컨테이너 */
+.scratch:not([data-result="win"]) .prize { display: none; }
+.scratch:not([data-result="lose"]) .lose > :not(.lose-room) { display: none; }
+.lose {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--olive-dark);
+  color: var(--cream);
+}
+.lose > * { position: relative; }
+.lose > .lose-room { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lose-tag {
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+  border-radius: 99px;
+  background: var(--black);
+  color: var(--sand);
+  font-size: calc(14 * var(--u));
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: calc(21 * var(--u));
+}
+.lose-word {
+  width: calc(130 * var(--u));
+  height: calc(118 * var(--u));
+  overflow: visible;
+  font-size: 112px;
+  font-weight: 900;
+  fill: var(--cream);
+  stroke: var(--black);
+  stroke-width: 12px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.lose-text { font-size: calc(15 * var(--u)); font-weight: 700; letter-spacing: -.03em; line-height: 1.45; }
+.thud .lose-word { animation: thud .5s .1s cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes thud {
+  0% { transform: translateY(-130%) rotate(-10deg); }
+  55% { transform: none; }
+  70% { transform: translateY(-7%) rotate(3deg); }
+  85%, 100% { transform: none; }
+}
 
 /* 긁기 전 안내 */
 .guide {
@@ -264,8 +311,8 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
   gap: calc(9 * var(--u));
   padding-top: calc(15 * var(--u));
 }
-.scratch[data-mode="locked"] .lock, .scratch[data-mode="ended"] .lock { display: flex; }
-.scratch[data-mode="ended"] .count { display: none; }
+.scratch[data-mode="locked"] .lock, .scratch[data-mode="ended"] .lock, .scratch[data-mode="closed"] .lock { display: flex; }
+.scratch:not([data-mode="locked"]) .count { display: none; }
 .lock-title { font-size: calc(22 * var(--u)); font-weight: 900; letter-spacing: -.04em; }
 .lock-note { font-size: calc(13.5 * var(--u)); font-weight: 700; letter-spacing: -.03em; }
 .count { display: flex; gap: calc(9 * var(--u)); }
@@ -307,7 +354,7 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 .cta:active { background: #e63616; }
 .status { min-height: 1.55em; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .test-tools { margin-top: 4px; font-size: 13px; }
-.test-tools button { margin-left: 6px; padding: 8px 12px; border: 1px solid var(--sand); border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.test-tools button { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--sand); border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; }
 
 .confetti { position: fixed; inset: 0; z-index: 10; display: none; width: 100%; height: 100%; pointer-events: none; }
 

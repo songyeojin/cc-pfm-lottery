@@ -3,3 +3,6 @@ screenshots/
 images/스크린샷*
 .DS_Store
 Thumbs.db
+# 당첨 규칙이 들어 있는 추첨 서버 코드 (공개하지 않음)
+server/
+.wrangler/
