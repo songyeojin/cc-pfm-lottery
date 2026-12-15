@@ -231,41 +231,49 @@ const CONFIG = {
     paintCoat(w, h);
   }
 
+  // 코팅: 샌드색 컨테이너 철판
   function paintCoat(w, h) {
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, "#d9dcdf");
-    g.addColorStop(0.45, "#b9bdc2");
-    g.addColorStop(0.55, "#cfd3d7");
-    g.addColorStop(1, "#a9aeb4");
+    const u = w / 295;
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
 
-    // 사선 줄무늬
-    ctx.strokeStyle = "rgba(255,255,255,.22)";
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    for (let x = -h; x < w; x += 26) { ctx.moveTo(x, h); ctx.lineTo(x + h, 0); }
-    ctx.stroke();
-
-    // 별 무늬
-    ctx.fillStyle = "rgba(0,0,0,.1)";
-    const gap = w / 5;
-    for (let row = 0; row * gap * 0.8 < h + gap; row++) {
-      for (let col = 0; col < 6; col++) {
-        star(col * gap + (row % 2 ? gap / 2 : 0), row * gap * 0.8 + gap * 0.3, w * 0.026);
-      }
+    // 골판: 튀어나온 면 - 꺾인 면(그늘) - 들어간 면 - 꺾인 면(빛)
+    const rib = w / 8;
+    const face = ctx.createLinearGradient(0, 0, rib, 0);
+    [[0, "#cdb582"], [0.4, "#c8b07c"], [0.4, "#94804f"], [0.5, "#a38e5b"],
+     [0.5, "#b49c69"], [0.9, "#b8a06c"], [0.9, "#e2cf9f"], [1, "#d8c390"]]
+      .forEach(([at, color]) => face.addColorStop(at, color));
+    ctx.fillStyle = face;
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.translate(i * rib, 0);
+      ctx.fillRect(0, 0, rib + 0.5, h);
+      ctx.restore();
     }
+
+    // 위아래 철골
+    ctx.fillStyle = "#bfa772";
+    ctx.fillRect(0, 0, w, 7 * u);
+    ctx.fillRect(0, h - 7 * u, w, 7 * u);
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.fillRect(0, 7 * u, w, 2 * u);
+    ctx.fillRect(0, h - 9 * u, w, 2 * u);
+
+    // 스텐실 문구와 사선
+    ctx.fillStyle = "#383b21";
+    ctx.textBaseline = "top";
+    ctx.font = `${17 * u}px "Bebas Neue", sans-serif`;
+    ctx.fillText("CARGO CONTAINER", 12 * u, 17 * u);
+    ctx.fillText("BUILT FOR THE WILD", 12 * u, 33 * u);
+    for (let i = 0; i < 6; i++) slash(w - (82 - i * 12) * u, h - 18 * u, 15 * u);
   }
 
-  function star(x, y, r) {
-    const k = r * 0.14;
+  // 아래 왼쪽 꼭짓점이 (x, y)인 사선 하나
+  function slash(x, y, size) {
     ctx.beginPath();
-    ctx.moveTo(x, y - r);
-    ctx.quadraticCurveTo(x + k, y - k, x + r, y);
-    ctx.quadraticCurveTo(x + k, y + k, x, y + r);
-    ctx.quadraticCurveTo(x - k, y + k, x - r, y);
-    ctx.quadraticCurveTo(x - k, y - k, x, y - r);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + size * 0.42, y - size);
+    ctx.lineTo(x + size * 0.8, y - size);
+    ctx.lineTo(x + size * 0.38, y);
     ctx.fill();
   }
 
@@ -439,6 +447,15 @@ const CONFIG = {
     if (view && view.mode !== "done" && !scratch.started && box.clientWidth !== scratch.w) resetCoat();
   }).observe(box);
 
+  // 영문 글꼴을 다 받은 뒤 코팅 문구를 다시 그림
+  if (document.fonts) {
+    const redraw = () => { if (view.mode !== "done" && !scratch.started) resetCoat(); };
+    document.fonts.addEventListener("loadingdone", redraw);
+    window.addEventListener("load", () => {
+      document.fonts.load('17px "Bebas Neue"', "CARGO").then(redraw, () => {});
+    });
+  }
+
   /* ---------- 축하 컨페티 ---------- */
 
   function confetti() {
@@ -446,7 +463,7 @@ const CONFIG = {
     const cv = $("confetti"), c = cv.getContext("2d");
     const W = (cv.width = innerWidth), H = (cv.height = innerHeight);
     const r = box.getBoundingClientRect();
-    const colors = ["#4dff4d", "#4dff4d", "#ffffff", "#b8ffb8", "#12b32c"];
+    const colors = ["#ff4224", "#ff4224", "#ede2d0", "#c3ab7a", "#000000"];
     const bits = Array.from({ length: 150 }, (_, i) => {
       const side = i % 2 ? 1 : -1;
       const ang = -Math.PI / 2 + side * (0.1 + Math.random() * 0.75);
@@ -455,7 +472,7 @@ const CONFIG = {
         x: r.left + r.width / 2 + side * r.width * 0.2, y: r.top + r.height * 0.6,
         vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
         size: 6 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35,
-        flip: Math.random() * 6, color: colors[i % colors.length], star: i % 5 === 0,
+        flip: Math.random() * 6, color: colors[i % colors.length], slash: i % 4 === 0,
       };
     });
     let prev = performance.now(), age = 0;
@@ -473,11 +490,10 @@ const CONFIG = {
         c.rotate(b.rot);
         c.fillStyle = b.color;
         c.strokeStyle = "#000";
-        if (b.star) {
-          const s = b.size, k = s * 0.16;
+        if (b.slash) {
+          const s = b.size;
           c.beginPath();
-          c.moveTo(0, -s); c.lineTo(k, -k); c.lineTo(s, 0); c.lineTo(k, k);
-          c.lineTo(0, s); c.lineTo(-k, k); c.lineTo(-s, 0); c.lineTo(-k, -k);
+          c.moveTo(-s * 0.7, s); c.lineTo(0, -s); c.lineTo(s * 0.7, -s); c.lineTo(0, s);
           c.closePath(); c.stroke(); c.fill();
         } else {
           c.scale(1, Math.cos(b.flip));

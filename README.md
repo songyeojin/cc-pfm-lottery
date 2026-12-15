@@ -9,7 +9,7 @@
 
 1. [GitHub 저장소](https://github.com/songyeojin/cc-pfm-lottery)에서 고칠 파일을 열고 연필 아이콘을 누릅니다.
 2. 내용을 고친 뒤 **Commit changes**를 누릅니다.
-3. `script.js`나 `style.css`를 고쳤다면 `index.html` 위쪽의 `?v=3` 숫자 두 곳도 `?v=4`처럼 하나 올려 주세요. 올리지 않으면 이미 방문한 사람에게는 최대 10분 정도 예전 내용이 보입니다.
+3. `script.js`나 `style.css`를 고쳤다면 `index.html` 위쪽의 `?v=숫자` 두 곳도 하나씩 올려 주세요. (예: `?v=4` → `?v=5`) 올리지 않으면 이미 방문한 사람에게는 최대 10분 정도 예전 내용이 보입니다.
 4. 잠시 뒤 공개 주소에 자동으로 반영됩니다.
 
 이미지는 `images` 폴더에서 **Add file → Upload files**로 같은 이름의 파일을 올리면 교체됩니다.
@@ -22,7 +22,7 @@
 | "경품 받기 정보 입력" 버튼 링크 | `script.js` 맨 위 `CONFIG`의 `prizeFormUrl` |
 | 이벤트 요일, 시간 | `CONFIG`의 `eventDay`, `startHour`, `endHour` (화면에 적힌 시간 문구는 `index.html`과 `script.js`의 "오전 10시~11시"를 찾아 함께 수정) |
 | 제목, 부제, 유의사항 문구 | `index.html`에서 해당 문장을 찾아 수정 |
-| 색상 | `style.css` 맨 위 `--green` |
+| 색상 (올리브, 샌드, 오렌지, 크림) | `style.css` 맨 위 `:root` |
 
 ### 상품 바꾸기
 
@@ -44,6 +44,7 @@
 | --- | --- | --- |
 | `week1.png`, `week2.png`, `week3.png` | 상품 사진 (원형으로 잘림) | 600×600 |
 | `og.png` | 카카오톡, 인스타그램 공유 썸네일 | 1200×630 |
+| `logo.svg` | CARGO container 로고 (공식 사이트 파일) | - |
 | `coin.svg`, `coin-tilt.svg` | 긁는 동전, 장식 동전 | - |
 
 ## 테스트 중 / 실제 오픈
