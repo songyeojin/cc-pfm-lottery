@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- 동전 옆면(두께) -->
+  <path d="M12 54a46 46 0 0 1 92 0v12a46 46 0 0 1-92 0z" fill="#0f9f27" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24 93v10M38 102v9M54 106v9M70 104v9M85 97v9" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+  <!-- 앞면 -->
+  <circle cx="58" cy="54" r="46" fill="#4dff4d" stroke="#000" stroke-width="5"/>
+  <circle cx="58" cy="54" r="34" fill="none" stroke="#000" stroke-width="3.5"/>
+  <path d="M58 28c3 17 8 22 26 26-18 4-23 9-26 26-3-17-8-22-26-26 18-4 23-9 26-26z" fill="#000"/>
+  <path d="M19 45a40 40 0 0 1 17-24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+</svg>
