@@ -6,3 +6,5 @@ Thumbs.db
 # 당첨 규칙이 들어 있는 추첨 서버 코드 (공개하지 않음)
 server/
 .wrangler/
+# 용량이 큰 제품 원본 사진 (사이트에는 줄인 week1.png 등을 사용)
+images/*누끼*
