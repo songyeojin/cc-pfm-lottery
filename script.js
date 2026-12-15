@@ -33,7 +33,7 @@ const CONFIG = {
   const MINUTE = 60e3, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
   const KST = 9 * HOUR; // 한국은 서머타임이 없어 항상 UTC+9
 
-  // 테스트 상태: 시간 제한 없이 긁을 수 있고, 참여 기록을 실제와 따로 저장
+  // 테스트 상태: 시간 제한 없이 긁을 수 있고, 참여 기록을 남기지 않음 (새로고침하면 다시 긁기)
   const TEST = !CONFIG.timeLimit ||
     (CONFIG.allowTest && new URLSearchParams(location.search).get("test") === "1");
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -55,15 +55,17 @@ const CONFIG = {
 
   /* ---------- 참여 기록 (같은 브라우저에서 주차당 1번) ---------- */
 
-  const doneKey = (gift) => `scratch-lottery${TEST ? ":test" : ""}:${gift.openDate}:week${gift.week}`;
-  const memory = new Set(); // localStorage 가 막힌 브라우저용
+  const doneKey = (gift) => `scratch-lottery:${gift.openDate}:week${gift.week}`;
+  const memory = new Set(); // 테스트 상태이거나 localStorage 가 막힌 브라우저용
 
   const isDone = (gift) => {
+    if (TEST) return memory.has(doneKey(gift));
     try { return localStorage.getItem(doneKey(gift)) !== null; }
     catch { return memory.has(doneKey(gift)); }
   };
   const setDone = (gift, done) => {
     const key = doneKey(gift);
+    if (TEST) { done ? memory.add(key) : memory.delete(key); return; }
     try { done ? localStorage.setItem(key, new Date().toISOString()) : localStorage.removeItem(key); }
     catch { done ? memory.add(key) : memory.delete(key); }
   };
