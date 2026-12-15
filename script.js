@@ -14,7 +14,9 @@ const GIFTS = [
 
 const CONFIG = {
   prizeFormUrl: "#",   // "경품 받기 정보 입력" 버튼 주소. 예: "https://forms.gle/xxxx"
-  allowTest: true,     // 실제 오픈 전에 false 로 바꾸면 ?test=1 이 동작하지 않습니다.
+  timeLimit: false,    // false = 언제든 긁을 수 있음 (테스트 중)
+                       // true  = 매주 월요일 10~11시에만, 그 외에는 카운트다운 표시 (실제 오픈 때)
+  allowTest: true,     // timeLimit 이 true 일 때도 주소 뒤에 ?test=1 을 붙여 긁어볼 수 있게 할지
   eventDay: 1,         // 이벤트 요일 (0=일, 1=월, 2=화 ... 6=토)
   startHour: 10,       // 시작 시각 (한국 시간)
   endHour: 11,         // 종료 시각 (한국 시간)
@@ -30,9 +32,10 @@ const CONFIG = {
   const $ = (id) => document.getElementById(id);
   const MINUTE = 60e3, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
   const KST = 9 * HOUR; // 한국은 서머타임이 없어 항상 UTC+9
-  const WEEKDAYS = "일월화수목금토";
 
-  const TEST = CONFIG.allowTest && new URLSearchParams(location.search).get("test") === "1";
+  // 테스트 상태: 시간 제한 없이 긁을 수 있고, 참여 기록을 실제와 따로 저장
+  const TEST = !CONFIG.timeLimit ||
+    (CONFIG.allowTest && new URLSearchParams(location.search).get("test") === "1");
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- 일정 (모두 한국 시간 기준) ---------- */
@@ -169,13 +172,6 @@ const CONFIG = {
       name.textContent = open ? gift.name : "???";
       name.classList.toggle("long", open && gift.name.length > 7);
       body.append(name);
-      if (!open) {
-        const d = kstDate(kstMidnight(gift.openDate));
-        const date = document.createElement("p");
-        date.className = "gift-date";
-        date.textContent = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[d.getUTCDay()]}) 공개`;
-        body.append(date);
-      }
 
       li.append(week, pic, body);
       return li;
