@@ -6,6 +6,8 @@
 // - name     : 상품명. 아직 정해지지 않았으면 "???" 로 두세요.
 // - image    : images 폴더에 넣은 상품 사진 (정사각형 권장)
 // - openDate : 그 주 월요일 날짜(한국 시간). 이날 오전 10시 전까지는 화면에 "???" 로 나옵니다.
+// - shadow   : 공개 전에 "?" 대신 보여줄 그림자 이미지. "" 로 두면 "?" 가 나옵니다.
+// - teaser   : 공개 전에 "???" 대신 보여줄 문구 (\n 은 줄바꿈). "" 로 두면 "???" 가 나옵니다.
 // 아래는 "이번 주 행운의 선물" 소개에 나오는 내용입니다. 빼고 싶은 것은 "" 로 두면 화면에서 사라집니다.
 // - nameEn   : 크게 나오는 영문 이름
 // - intro    : 영문 이름 위 소개 문구 (\n 은 줄바꿈)
@@ -15,6 +17,7 @@
 const GIFTS = [
   {
     week: 1, name: "파이어핏맥스", image: "images/week1.png", openDate: "2026-12-21",
+    shadow: "", teaser: "",
     nameEn: "FIRE PIT MAX",
     intro: "캠핑의 밤을 밝혀줄\n카고컨테이너 BEST 아이템",
     badge: "BEST 판매",
@@ -23,10 +26,12 @@ const GIFTS = [
   },
   {
     week: 2, name: "???", image: "images/week2.png", openDate: "2026-12-28",
+    shadow: "images/week2-shadow.png", teaser: "다음 주 월요일에\n만나요!",
     nameEn: "", intro: "", badge: "", desc: "", link: "",
   },
   {
     week: 3, name: "???", image: "images/week3.png", openDate: "2027-01-04",
+    shadow: "images/week3-shadow.png", teaser: "경품을\n기대해주세요!",
     nameEn: "", intro: "", badge: "", desc: "", link: "",
   },
 ];
@@ -181,9 +186,9 @@ const CONFIG = {
   let view = null;
   let viewKey = "";
 
-  function photo(gift) {
+  function photo(gift, src = gift.image, alt = gift.name) {
     const img = new Image();
-    img.alt = gift.name;
+    img.alt = alt;
     img.draggable = false;
     img.onerror = () => { // 이미지 파일이 없으면 글자로 자리만 표시
       const empty = document.createElement("span");
@@ -191,7 +196,7 @@ const CONFIG = {
       empty.textContent = "상품 이미지";
       img.replaceWith(empty);
     };
-    img.src = gift.image;
+    img.src = src;
     return img;
   }
 
@@ -271,13 +276,17 @@ const CONFIG = {
       const pic = document.createElement("div");
       pic.className = "photo";
       if (open) pic.append(photo(gift));
+      else if (gift.shadow) pic.append(photo(gift, gift.shadow, "공개 전 상품의 그림자"));
       else pic.innerHTML = '<span class="photo-secret" aria-hidden="true">?</span>';
 
       const body = document.createElement("div");
       body.className = "gift-body";
       const name = document.createElement("p");
       name.className = "gift-name";
-      name.textContent = open ? gift.name : "???";
+      const line = document.createElement("span");
+      line.textContent = open ? gift.name : gift.teaser || "???";
+      name.append(line);
+      name.classList.toggle("teaser", !open && Boolean(gift.teaser));
       name.classList.toggle("long", open && gift.name.length > 7);
       body.append(name);
 
