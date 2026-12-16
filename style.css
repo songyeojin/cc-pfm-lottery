@@ -1,3 +1,11 @@
+/* 한글 제목 글꼴 Black Han Sans (OFL). 페이지에 쓰인 글자만 담은 작은 파일을 먼저 쓰고,
+   문구를 바꿔서 없는 글자가 생기면 전체 파일을 자동으로 받습니다. */
+@font-face { font-family: "Black Han Sans"; src: url("fonts/title-all.woff2") format("woff2"); font-display: swap; }
+@font-face {
+  font-family: "Black Han Sans"; src: url("fonts/title-page.woff2") format("woff2"); font-display: swap;
+  unicode-range: U+0-7E, U+AC00, U+AC04, U+AC10, U+AC19, U+AC1C, U+AC70, U+AC83, U+AC8C, U+ACAC, U+ACB0, U+ACBD, U+ACE0, U+ACF5, U+ACFC, U+AD00, U+AD6D, U+AD8C, U+ADF8, U+AE01, U+AE08, U+AE30, U+AE4C, U+AED8, U+AF43, U+AF5D, U+B05D, U+B098, U+B0A8, U+B0B4, U+B108, U+B20C, U+B294, U+B298, U+B2A5, U+B2C8, U+B2E4, U+B2F5, U+B2F9, U+B300, U+B354, U+B3C4, U+B3D9, U+B418, U+B41C, U+B420, U+B429, U+B450, U+B4DC, U+B4F1, U+B5A4, U+B77C, U+B77D, U+B798, U+B7A8, U+B7C9, U+B7EC, U+B824, U+B825, U+B85C, U+B85D, U+B8CC, U+B8E8, U+B958, U+B97C, U+B9AC, U+B9CC, U+B9E4, U+B9E5, U+BA70, U+BA74, U+BAA8, U+BABB, U+BB3C, U+BBF8, U+BC0F, U+BC14, U+BC1B, U+BC1C, U+BC1D, U+BC24, U+BC29, U+BC84, U+BC88, U+BC95, U+BCA4, U+BCC0, U+BCC4, U+BCF4, U+BCF5, U+BD80, U+BD84, U+BD88, U+BE0C, U+BE44, U+C0AC, U+C0C1, U+C11C, U+C120, U+C124, U+C138, U+C154, U+C158, U+C18C, U+C1A1, U+C218, U+C26C, U+C2A4, U+C2B5, U+C2DC, U+C2E0, U+C544, U+C54A, U+C558, U+C561, U+C5B4, U+C5C6, U+C5C8, U+C5D0, U+C5EC, U+C5F0, U+C608, U+C624, U+C644, U+C694, U+C6A9, U+C6B0, U+C6B4, U+C6CC, U+C6D0, U+C6D4, U+C704, U+C720, U+C73C, U+C740, U+C744, U+C74C, U+C751, U+C758, U+C774, U+C778, U+C77C, U+C785, U+C788, U+C790, U+C791, U+C798, U+C7A0, U+C800, U+C804, U+C815, U+C885, U+C8FC, U+C900, U+C904, U+C911, U+C9C0, U+C9C1, U+C9C4, U+C9D1, U+C9F8, U+CC28, U+CC38, U+CCA8, U+CD94, U+CD95, U+CDE8, U+CE58, U+CE74, U+CEA0, U+CEE8, U+CF1C, U+CF54, U+D06C, U+D14C, U+D15C, U+D2B8, U+D2BC, U+D2F0, U+D30C, U+D310, U+D398, U+D488, U+D504, U+D508, U+D544, U+D54F, U+D551, U+D558, U+D55C, U+D560, U+D568, U+D569, U+D56D, U+D574, U+D589, U+D600, U+D654, U+D655, U+D65C, U+D68C, U+D6C4;
+}
+
 :root {
   /* CARGO CONTAINER 브랜드 컬러 (cargocontainer.camp 기준) */
   --orange: #ff4224;
@@ -7,7 +15,8 @@
   --cream: #ede2d0;
   --black: #000;
 
-  /* 영문 제목과 숫자 */
+  /* 한글 제목 / 영문 제목과 숫자 */
+  --title: "Black Han Sans", "Pretendard Variable", Pretendard, sans-serif;
   --display: "Bebas Neue", "Pretendard Variable", Pretendard, sans-serif;
 
   /* 375px 시안 기준 1px. 화면이 480px보다 넓어지면 더 커지지 않습니다. */
@@ -36,10 +45,40 @@ body {
 
 .page { width: 100%; max-width: 480px; margin: 0 auto; overflow: hidden; }
 
-h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
+h1, h2, h3, .hero-lead { font-family: var(--title); font-weight: 400; letter-spacing: -.02em; word-spacing: -.02em; line-height: 1.2; }
 :focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
 
 /* ---------- 1. 히어로 ---------- */
+
+.hero-top { padding: calc(20 * var(--u)) var(--pad) calc(8 * var(--u)); background: var(--olive); text-align: center; }
+.logo { display: block; width: calc(100 * var(--u)); height: auto; margin: 0 auto; }
+.badge {
+  display: inline-block;
+  margin-top: calc(16 * var(--u));
+  padding: calc(6 * var(--u)) calc(16 * var(--u));
+  border-radius: 99px;
+  background: var(--sand);
+  color: var(--black);
+  font-size: calc(14 * var(--u));
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.5;
+}
+/* 오렌지 철판에 찍은 제목 */
+h1 {
+  position: relative;
+  margin-top: calc(14 * var(--u));
+  padding: calc(15 * var(--u)) 0 calc(14 * var(--u));
+  background: var(--orange);
+  color: var(--black);
+  font-size: calc(57 * var(--u));
+  line-height: 1.08;
+  word-spacing: -.1em;
+}
+h1 span { display: block; margin-top: calc(5 * var(--u)); font-size: calc(26 * var(--u)); line-height: 1.25; word-spacing: 0; }
+h1 svg { position: absolute; width: calc(23 * var(--u)); height: calc(9 * var(--u)); fill: currentColor; }
+h1 svg:first-child { left: calc(9 * var(--u)); top: calc(9 * var(--u)); }
+h1 svg:last-child { right: calc(9 * var(--u)); bottom: calc(9 * var(--u)); }
 
 .hero-art { display: block; width: 100%; height: auto; overflow: hidden; background: var(--olive); }
 
@@ -63,8 +102,8 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
   color: var(--black);
   text-align: center;
 }
-.hero-copy h1 { font-size: calc(56 * var(--u)); line-height: 1.1; }
-.hero-sub { margin-top: calc(4 * var(--u)); font-size: calc(25 * var(--u)); font-weight: 700; letter-spacing: -.035em; line-height: 1.4; }
+.hero-lead { font-size: calc(42 * var(--u)); line-height: 1.16; }
+.hero-sub { margin-top: calc(12 * var(--u)); font-size: calc(18 * var(--u)); font-weight: 700; letter-spacing: -.035em; line-height: 1.5; }
 
 /* CARGO 로고처럼 두 겹 테두리 */
 .pill {
@@ -84,14 +123,6 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 }
 .pill i { font-style: normal; font-weight: 400; opacity: .55; }
 
-.deco {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: calc(var(--s) * var(--u));
-  height: calc(var(--s) * .4 * var(--u));
-  fill: var(--black);
-}
 .deco-coin { position: absolute; z-index: 1; width: calc(72 * var(--u)); height: auto; }
 .deco-coin.c1 { right: calc(58 * var(--u)); bottom: calc(-36 * var(--u)); transform: rotate(-6deg); }
 .deco-coin.c2 { left: calc(-26 * var(--u)); top: calc(-34 * var(--u)); transform: rotate(-68deg); }
@@ -101,11 +132,11 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 .block { position: relative; padding: calc(50 * var(--u)) calc(32 * var(--u)) calc(24 * var(--u)); text-align: center; }
 .block > * { position: relative; }
 .block > .deco-coin { position: absolute; }
-.block h2 { margin: 0 calc(-16 * var(--u)); font-size: calc(29 * var(--u)); }
-.block .sub { margin-top: calc(6 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 500; letter-spacing: -.025em; }
+.block h2 { margin: 0 calc(-16 * var(--u)); font-size: calc(34 * var(--u)); }
+.block .sub { margin-top: calc(10 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 600; letter-spacing: -.03em; line-height: 1.5; white-space: pre-line; }
 
 .block-event { background: var(--olive); }
-.block-event .label { color: var(--sand); }
+#eventGift b { margin-right: .06em; padding: .06em .3em; background: var(--orange); color: var(--black); font-weight: 800; }
 .block-gift { background: var(--sand); color: var(--olive-dark); }
 
 /* 배경의 큰 사선 */
@@ -126,7 +157,56 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 }
 .label svg { width: 1.05em; height: .42em; margin-top: -.12em; fill: currentColor; }
 
-/* ---------- 2. 스크래치 ---------- */
+/* ---------- 2. 이번 주 선물 ---------- */
+
+.block-pick { padding-top: calc(58 * var(--u)); padding-bottom: calc(20 * var(--u)); background: var(--olive); }
+.pick-en { margin: calc(14 * var(--u)) calc(-20 * var(--u)) 0; font-family: var(--display); font-size: calc(86 * var(--u)); letter-spacing: 0; line-height: .95; white-space: nowrap; }
+.pick-en.long { font-size: calc(56 * var(--u)); white-space: normal; }
+
+.pick { margin-top: calc(22 * var(--u)); border: calc(8 * var(--u)) solid var(--black); background: var(--cream); color: var(--black); }
+.pick h3 { padding: calc(13 * var(--u)) calc(12 * var(--u)) calc(11 * var(--u)); border-bottom: calc(4 * var(--u)) solid var(--black); background: var(--orange); font-size: calc(34 * var(--u)); }
+.pick-body { padding: calc(18 * var(--u)) calc(14 * var(--u)) calc(20 * var(--u)); }
+.pick-desc { font-size: calc(16.5 * var(--u)); font-weight: 700; letter-spacing: -.035em; line-height: 1.5; white-space: pre-line; }
+.pick-photo { width: calc(236 * var(--u)); height: calc(212 * var(--u)); margin: calc(8 * var(--u)) auto 0; }
+.pick-photo img { display: block; width: 100%; height: calc(236 * var(--u)); object-fit: contain; mix-blend-mode: multiply; }
+.pick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  position: relative;
+  padding: calc(12 * var(--u)) calc(24 * var(--u));
+  border-radius: 99px;
+  background: var(--black);
+  color: var(--cream);
+  font-size: calc(17 * var(--u));
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.pick-link svg { width: calc(30 * var(--u)); height: calc(10.5 * var(--u)); fill: var(--orange); }
+
+/* 별 스티커 */
+.pick-badge {
+  position: absolute;
+  left: calc(-24 * var(--u));
+  top: calc(-34 * var(--u));
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  width: calc(82 * var(--u));
+  height: calc(82 * var(--u));
+  font-size: calc(13 * var(--u));
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  transform: rotate(-10deg);
+}
+.pick-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--sand); stroke: var(--black); stroke-width: 3; stroke-linejoin: round; }
+.pick-badge b, .pick-badge span { position: relative; }
+.pick-badge b { font-family: var(--display); font-size: calc(25 * var(--u)); font-weight: 400; letter-spacing: .02em; line-height: .95; }
+
+/* ---------- 3. 스크래치 ---------- */
 
 .scratch {
   position: relative;
@@ -401,7 +481,7 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 
 .confetti { position: fixed; inset: 0; z-index: 10; display: none; width: 100%; height: 100%; pointer-events: none; }
 
-/* ---------- 3. GIFT ---------- */
+/* ---------- 4. GIFT ---------- */
 
 .block-gift { padding-top: calc(46 * var(--u)); padding-bottom: calc(56 * var(--u)); }
 .gifts { display: grid; gap: calc(13 * var(--u)); margin-top: calc(22 * var(--u)); list-style: none; }
@@ -440,7 +520,7 @@ h1, h2 { font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
 }
 .gift-name.long { font-size: calc(16 * var(--u)); }
 
-/* ---------- 4. 유의사항 ---------- */
+/* ---------- 5. 유의사항 ---------- */
 
 .notice {
   padding: 0 calc(28 * var(--u)) calc(48 * var(--u) + env(safe-area-inset-bottom));

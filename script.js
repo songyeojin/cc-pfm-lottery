@@ -6,10 +6,29 @@
 // - name     : 상품명. 아직 정해지지 않았으면 "???" 로 두세요.
 // - image    : images 폴더에 넣은 상품 사진 (정사각형 권장)
 // - openDate : 그 주 월요일 날짜(한국 시간). 이날 오전 10시 전까지는 화면에 "???" 로 나옵니다.
+// 아래는 "이번 주 행운의 선물" 소개에 나오는 내용입니다. 빼고 싶은 것은 "" 로 두면 화면에서 사라집니다.
+// - nameEn   : 크게 나오는 영문 이름
+// - intro    : 영문 이름 위 소개 문구 (\n 은 줄바꿈)
+// - badge    : 상품 카드 왼쪽 위 별 스티커 (두 줄로 나오게 하려면 띄어쓰기)
+// - desc     : 상품 카드 설명 (\n 은 줄바꿈)
+// - link     : "상품 보러가기" 버튼 주소
 const GIFTS = [
-  { week: 1, name: "파이어핏맥스", image: "images/week1.png", openDate: "2026-12-21" },
-  { week: 2, name: "???",          image: "images/week2.png", openDate: "2026-12-28" },
-  { week: 3, name: "???",          image: "images/week3.png", openDate: "2027-01-04" },
+  {
+    week: 1, name: "파이어핏맥스", image: "images/week1.png", openDate: "2026-12-21",
+    nameEn: "FIRE PIT MAX",
+    intro: "캠핑의 밤을 밝혀줄\n카고컨테이너 BEST 아이템",
+    badge: "BEST 판매",
+    desc: "원액션으로 설치 끝\n불꽃이 오래가는 이중연소 화로대",
+    link: "https://cargocontainer.camp/product/cc-fire-pit-max/732/",
+  },
+  {
+    week: 2, name: "???", image: "images/week2.png", openDate: "2026-12-28",
+    nameEn: "", intro: "", badge: "", desc: "", link: "",
+  },
+  {
+    week: 3, name: "???", image: "images/week3.png", openDate: "2027-01-04",
+    nameEn: "", intro: "", badge: "", desc: "", link: "",
+  },
 ];
 
 const CONFIG = {
@@ -211,6 +230,7 @@ const CONFIG = {
     cta.hidden = !(gift && hasWon(gift));
     $("againBtn").hidden = true;
     $("status").textContent = $("chance").textContent = $("lockStamp").textContent = "";
+    $("eventWhen").textContent = mode === "open" ? "지금 바로" : "매주 월요일";
     $("prize").setAttribute("aria-hidden", "true");
     $("lose").setAttribute("aria-hidden", "true");
 
@@ -267,6 +287,37 @@ const CONFIG = {
     $("gifts").replaceChildren(...items);
   }
 
+  // "이번 주 행운의 선물" 소개: 지금 주차의 상품. 공개 전이면 "???"
+  function renderPick(gift, open) {
+    const known = open && gift.name !== "???";
+    const { nameEn, intro, badge, desc, link } = known ? gift : {};
+    const put = (id, text) => { $(id).textContent = text || ""; $(id).hidden = !text; };
+    put("pickIntro", known ? intro : "월요일 오전 10시에 공개됩니다");
+    put("pickEn", known ? nameEn : "???");
+    $("pickEn").classList.toggle("long", known && (nameEn || "").length > 13);
+    $("pick").hidden = !known;
+    const prize = document.createElement("b");
+    prize.textContent = known ? nameEn || gift.name : "이번 주 선물";
+    $("eventGift").replaceChildren(prize, known ? josa(gift.name) : "이");
+    if (!known) return;
+
+    put("pickName", gift.name);
+    put("pickDesc", desc);
+    $("pickPhoto").replaceChildren(photo(gift));
+    const [top, ...rest] = (badge || "").split(" ");
+    $("pickBadge").hidden = !badge;
+    $("pickBadge").querySelector("b").textContent = top;
+    $("pickBadge").querySelector("span").textContent = rest.join(" ");
+    $("pickLink").hidden = !link;
+    if (link) $("pickLink").href = link;
+  }
+
+  // "파이어핏맥스가", "랜턴이": 한글 상품명의 받침에 맞는 이/가
+  function josa(name) {
+    const code = name.charCodeAt(name.length - 1) - 0xac00;
+    return code >= 0 && code < 11172 && code % 28 ? "이" : "가";
+  }
+
   let giftsKey = "";
   let holding = false; // 방금 나온 결과를 보여주는 중
   function tick() {
@@ -281,8 +332,14 @@ const CONFIG = {
       if (key !== viewKey) { viewKey = key; render(); }
     }
 
-    const openedKey = GIFTS.map((g) => isOpenedGift(g, now)).join() + (view.gift ? view.gift.week : "");
-    if (openedKey !== giftsKey) { giftsKey = openedKey; renderGifts(now); }
+    const started = SESSIONS.filter((s) => s.start <= now);
+    const pick = (started[started.length - 1] || SESSIONS[0]).gift;
+    const openedKey = [...GIFTS.map((g) => isOpenedGift(g, now)), view.gift && view.gift.week, pick.week].join();
+    if (openedKey !== giftsKey) {
+      giftsKey = openedKey;
+      renderGifts(now);
+      renderPick(pick, TEST || isOpenedGift(pick, now));
+    }
 
     if (view.next) {
       const { d, h, m } = timeLeft(view.next.start - now);
