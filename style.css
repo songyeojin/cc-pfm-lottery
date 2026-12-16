@@ -507,9 +507,31 @@ h1 svg:last-child { right: calc(9 * var(--u)); bottom: calc(9 * var(--u)); }
 .gift .photo { width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
 .photo-secret { padding-top: .08em; font-family: var(--display); font-size: calc(50 * var(--u)); line-height: 1; }
 .is-secret .photo { background: none; }
+/* 공개 전 실루엣: 뒤에서 희미한 빛이 비치고, 얇은 안개 두 겹이 앞을 서로 다른 속도로 흐름 */
+.is-secret .has-shadow {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(circle at 50% 42%, #cfcabc 0 12%, #98958a 58%, #67655c 100%);
+}
+.has-shadow::before, .has-shadow::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 400%;
+  height: 100%;
+  background: url("images/fog.webp") 0 0 / 50% 100%;
+  will-change: transform;
+}
+.has-shadow::before { opacity: .55; animation: fog 18s linear infinite; }
+.has-shadow::after { opacity: .4; scale: 1 -1; animation: fog 29s -8s linear infinite reverse; }
+.gift:nth-child(odd) .has-shadow::before { animation-delay: -11s; }
+.gift:nth-child(odd) .has-shadow::after { animation-delay: -21s; }
+@keyframes fog { to { transform: translateX(-50%); } }
 /* 실루엣 정중앙의 ? */
 .has-shadow > * { grid-area: 1 / 1; }
-.has-shadow .photo-secret { padding-top: .174em; color: var(--orange); font-size: calc(32 * var(--u)); }
+.has-shadow .photo-secret { position: relative; z-index: 2; padding-top: .174em; color: var(--orange); font-size: calc(32 * var(--u)); }
 
 .gift-body { flex: 1; min-width: 0; }
 /* 글자 아래쪽에 오렌지 바 */

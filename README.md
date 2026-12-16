@@ -9,7 +9,7 @@
 
 1. [GitHub 저장소](https://github.com/songyeojin/cc-pfm-lottery)에서 고칠 파일을 열고 연필 아이콘을 누릅니다.
 2. 내용을 고친 뒤 **Commit changes**를 누릅니다.
-3. `script.js`나 `style.css`를 고쳤다면 `index.html` 위쪽의 `?v=숫자` 두 곳도 하나씩 올려 주세요. (예: `?v=9` → `?v=10`) 올리지 않으면 이미 방문한 사람에게는 최대 10분 정도 예전 내용이 보입니다.
+3. `script.js`나 `style.css`를 고쳤다면 `index.html` 위쪽의 `?v=숫자` 두 곳도 하나씩 올려 주세요. (예: `?v=10` → `?v=11`) 올리지 않으면 이미 방문한 사람에게는 최대 10분 정도 예전 내용이 보입니다.
 4. 잠시 뒤 공개 주소에 자동으로 반영됩니다.
 
 이미지는 `images` 폴더에서 **Add file → Upload files**로 같은 이름의 파일을 올리면 교체됩니다.
@@ -58,6 +58,7 @@
 | --- | --- | --- |
 | `week1.png`, `week2.png`, `week3.png` | 상품 사진 (원형으로도 잘리므로 상품을 가운데에) | 600×600, 배경 투명 또는 흰색 |
 | `week2-shadow.png`, `week3-shadow.png` | 공개 전 상품 실루엣 | 400×400, 배경 투명 |
+| `fog.webp` | 실루엣 앞을 흐르는 안개 | - |
 | `og.png` | 카카오톡, 인스타그램 공유 썸네일 | 1200×630 |
 | `logo.svg` | CARGO container 로고 (공식 사이트 파일) | - |
 | `coin.svg`, `coin-tilt.svg` | 긁는 동전, 장식 동전 | - |
